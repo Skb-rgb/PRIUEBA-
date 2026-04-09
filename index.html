@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PRUEBA — Creative Director</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #080c10;
+    --bg2: #0d1318;
+    --neon: #c8f00a;
+    --neon2: #00e5ff;
+    --white: #f0ede8;
+    --muted: #4a5568;
+    --border: rgba(200,240,10,0.12);
+    --font-display: 'Bebas Neue', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: var(--font-body);
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    width: 8px; height: 8px;
+    background: var(--neon);
+    border-radius: 50%;
+    position: fixed;
+    top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.1s ease;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid rgba(200,240,10,0.5);
+    border-radius: 50%;
+    position: fixed;
+    top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9998;
+    transition: all 0.12s ease;
+  }
+
+  /* NOISE TEXTURE overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+    opacity: 0.028;
+    pointer-events: none;
+    z-index: 1000;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 28px 48px;
+    mix-blend-mode: normal;
+  }
+  nav::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(to bottom, rgba(8,12,16,0.95), transparent);
+    pointer-events: none;
+    z-index: -1;
+  }
+  .nav-logo {
+    font-family: var(--font-display);
+    font-size: 22px;
+    letter-spacing: 0.1em;
+    color: var(--white);
+    text-decoration: none;
+  }
+  .nav-links { display: flex; gap: 40px; list-style: none; }
+  .nav-links a {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  .nav-links a:hover { color: var(--neon); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    justify-content: flex-end;
+    padding: 0 48px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-bg-text {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: var(--font-display);
+    font-size: clamp(180px, 28vw, 380px);
+    color: rgba(200,240,10,0.025);
+    white-space: nowrap;
+    pointer-events: none;
+    letter-spacing: -0.02em;
+    user-select: none;
+  }
+  .hero-tag {
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--neon);
+    margin-bottom: 24px;
+    display: flex; align-items: center; gap: 12px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.2s forwards;
+  }
+  .hero-tag::before {
+    content: '';
+    width: 32px; height: 1px;
+    background: var(--neon);
+  }
+  .hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(72px, 12vw, 160px);
+    line-height: 0.92;
+    letter-spacing: -0.01em;
+    margin-bottom: 40px;
+    opacity: 0;
+    animation: fadeUp 0.9s ease 0.4s forwards;
+  }
+  .hero-title span { color: var(--neon); }
+  .hero-sub {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    opacity: 0;
+    animation: fadeUp 0.9s ease 0.6s forwards;
+  }
+  .hero-desc {
+    font-size: 14px;
+    line-height: 1.7;
+    color: rgba(240,237,232,0.5);
+    max-width: 340px;
+  }
+  .hero-scroll {
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: flex; align-items: center; gap: 10px;
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  .hero-scroll:hover { color: var(--neon); }
+  .hero-scroll::after {
+    content: '';
+    width: 1px; height: 48px;
+    background: currentColor;
+    display: block;
+  }
+
+  /* MARQUEE */
+  .marquee-wrap {
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+    padding: 18px 0;
+    background: var(--bg2);
+  }
+  .marquee-track {
+    display: flex; gap: 60px;
+    white-space: nowrap;
+    animation: marquee 18s linear infinite;
+  }
+  .marquee-item {
+    font-family: var(--font-display);
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    display: flex; align-items: center; gap: 60px;
+  }
+  .marquee-item span { color: var(--neon); }
+
+  /* PROJECTS */
+  .projects { padding: 120px 48px; }
+  .section-header {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin-bottom: 80px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 24px;
+  }
+  .section-label {
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--neon);
+  }
+  .section-count {
+    font-family: var(--font-display);
+    font-size: 80px;
+    color: rgba(200,240,10,0.08);
+    line-height: 1;
+  }
+
+  .project-list { display: flex; flex-direction: column; gap: 0; }
+
+  .project-item {
+    display: grid;
+    grid-template-columns: 80px 1fr 200px 120px;
+    align-items: center;
+    gap: 40px;
+    padding: 32px 0;
+    border-bottom: 1px solid var(--border);
+    text-decoration: none;
+    color: var(--white);
+    transition: all 0.4s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .project-item::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 0;
+    background: rgba(200,240,10,0.04);
+    transition: width 0.4s ease;
+  }
+  .project-item:hover::before { width: 100%; }
+  .project-item:hover .project-name { color: var(--neon); letter-spacing: 0.02em; }
+  .project-item:hover .project-arrow { transform: translate(4px, -4px); color: var(--neon); }
+
+  .project-num {
+    font-family: var(--font-display);
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+  .project-name {
+    font-family: var(--font-display);
+    font-size: clamp(28px, 4vw, 52px);
+    letter-spacing: 0.02em;
+    transition: all 0.4s ease;
+  }
+  .project-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+  .project-tag {
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border: 1px solid rgba(74,85,104,0.4);
+    padding: 4px 10px;
+    border-radius: 2px;
+  }
+  .project-arrow {
+    font-size: 20px;
+    color: var(--muted);
+    transition: all 0.3s ease;
+    justify-self: end;
+  }
+
+  /* ABOUT */
+  .about {
+    padding: 120px 48px;
+    background: var(--bg2);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 100px;
+    align-items: center;
+  }
+  .about-label {
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--neon);
+    margin-bottom: 32px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .about-label::before { content: ''; width: 32px; height: 1px; background: var(--neon); }
+  .about-title {
+    font-family: var(--font-display);
+    font-size: clamp(52px, 7vw, 96px);
+    line-height: 0.9;
+    margin-bottom: 40px;
+  }
+  .about-title em { color: var(--neon); font-style: normal; }
+  .about-body {
+    font-size: 15px;
+    line-height: 1.8;
+    color: rgba(240,237,232,0.55);
+    max-width: 480px;
+  }
+  .about-body p + p { margin-top: 20px; }
+  .about-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+  }
+  .stat-box {
+    background: var(--bg);
+    padding: 40px 32px;
+    border: 1px solid var(--border);
+  }
+  .stat-num {
+    font-family: var(--font-display);
+    font-size: 64px;
+    color: var(--neon);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .stat-label {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* CONTACT */
+  .contact {
+    padding: 160px 48px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .contact-bg {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: var(--font-display);
+    font-size: clamp(100px, 20vw, 260px);
+    color: rgba(200,240,10,0.03);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .contact-label {
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--neon);
+    margin-bottom: 32px;
+  }
+  .contact-title {
+    font-family: var(--font-display);
+    font-size: clamp(52px, 9vw, 120px);
+    line-height: 0.92;
+    margin-bottom: 48px;
+  }
+  .contact-email {
+    font-family: var(--font-display);
+    font-size: clamp(20px, 3vw, 36px);
+    color: var(--neon);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(200,240,10,0.3);
+    padding-bottom: 4px;
+    transition: all 0.3s;
+    letter-spacing: 0.05em;
+  }
+  .contact-email:hover {
+    color: var(--white);
+    border-color: var(--white);
+  }
+
+  /* FOOTER */
+  footer {
+    padding: 32px 48px;
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--bg2);
+  }
+  footer p {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .footer-links { display: flex; gap: 32px; }
+  .footer-links a {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  .footer-links a:hover { color: var(--neon); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* SCROLL REVEAL */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    nav { padding: 24px; }
+    .nav-links { display: none; }
+    .hero { padding: 0 24px 60px; }
+    .projects { padding: 80px 24px; }
+    .project-item { grid-template-columns: 40px 1fr; gap: 16px; }
+    .project-tags, .project-arrow { display: none; }
+    .about { grid-template-columns: 1fr; padding: 80px 24px; gap: 60px; }
+    .contact { padding: 100px 24px; }
+    footer { flex-direction: column; gap: 16px; padding: 24px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">PRUEBA</a>
+  <ul class="nav-links">
+    <li><a href="#projects">Proyectos</a></li>
+    <li><a href="#about">Sobre mí</a></li>
+    <li><a href="#contact">Contacto</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg-text">PRUEBA</div>
+  <div class="hero-tag">Creative Director &amp; Brand Designer</div>
+  <h1 class="hero-title">
+    DISEÑO<br/>
+    QUE <span>IMPACTA</span>
+  </h1>
+  <div class="hero-sub">
+    <p class="hero-desc">
+      Identidades visuales, branding deportivo y experiencias digitales
+      que comunican con fuerza y carácter.
+    </p>
+    <a href="#projects" class="hero-scroll">Ver proyectos</a>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <div class="marquee-item">BRANDING <span>✦</span> IDENTIDAD VISUAL <span>✦</span> DISEÑO DEPORTIVO <span>✦</span> DIRECCIÓN CREATIVA <span>✦</span> MOTION <span>✦</span></div>
+    <div class="marquee-item">BRANDING <span>✦</span> IDENTIDAD VISUAL <span>✦</span> DISEÑO DEPORTIVO <span>✦</span> DIRECCIÓN CREATIVA <span>✦</span> MOTION <span>✦</span></div>
+  </div>
+</div>
+
+<!-- PROJECTS -->
+<section class="projects" id="projects">
+  <div class="section-header reveal">
+    <span class="section-label">Proyectos seleccionados</span>
+    <span class="section-count">03</span>
+  </div>
+
+  <div class="project-list">
+
+    <a href="#" class="project-item reveal">
+      <span class="project-num">01</span>
+      <span class="project-name">DESTINO MUNDIAL</span>
+      <div class="project-tags">
+        <span class="project-tag">Branding</span>
+        <span class="project-tag">Logo</span>
+        <span class="project-tag">Fútbol</span>
+      </div>
+      <span class="project-arrow">↗</span>
+    </a>
+
+    <a href="#" class="project-item reveal">
+      <span class="project-num">02</span>
+      <span class="project-name">PASIÓN DE CLUBES</span>
+      <div class="project-tags">
+        <span class="project-tag">Identidad</span>
+        <span class="project-tag">Deportivo</span>
+      </div>
+      <span class="project-arrow">↗</span>
+    </a>
+
+    <a href="#" class="project-item reveal">
+      <span class="project-num">03</span>
+      <span class="project-name">PROYECTO 03</span>
+      <div class="project-tags">
+        <span class="project-tag">Motion</span>
+        <span class="project-tag">Digital</span>
+      </div>
+      <span class="project-arrow">↗</span>
+    </a>
+
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="about-left reveal">
+    <div class="about-label">Sobre mí</div>
+    <h2 class="about-title">CREATIVE<br/><em>DIRECTOR</em></h2>
+    <div class="about-body">
+      <p>
+        Diseñador especializado en branding deportivo e identidades visuales
+        con carácter. Trabajo en la intersección entre diseño gráfico,
+        cultura urbana y comunicación de marca.
+      </p>
+      <p>
+        Cada proyecto es una oportunidad de construir algo que se sienta
+        real, con personalidad y propósito.
+      </p>
+    </div>
+  </div>
+  <div class="about-stats reveal">
+    <div class="stat-box">
+      <div class="stat-num">5+</div>
+      <div class="stat-label">Años de experiencia</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num">30+</div>
+      <div class="stat-label">Proyectos entregados</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num">15+</div>
+      <div class="stat-label">Clientes</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num">CO</div>
+      <div class="stat-label">Bogotá, Colombia</div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <div class="contact-bg">HABLEMOS</div>
+  <div class="contact-label reveal">¿Tienes un proyecto?</div>
+  <h2 class="contact-title reveal">TRABAJEMOS<br/>JUNTOS</h2>
+  <a href="mailto:hola@prueba.com" class="contact-email reveal">hola@prueba.com</a>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2026 PRUEBA — Todos los derechos reservados</p>
+  <div class="footer-links">
+    <a href="#">Behance</a>
+    <a href="#">Instagram</a>
+    <a href="#">LinkedIn</a>
+  </div>
+</footer>
+
+<script>
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = (mx - 4) + 'px';
+    cursor.style.top = (my - 4) + 'px';
+  });
+
+  function animRing() {
+    rx += (mx - rx - 18) * 0.12;
+    ry += (my - ry - 18) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animRing);
+  }
+  animRing();
+
+  document.querySelectorAll('a').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.transform = 'scale(3)';
+      ring.style.transform = 'scale(1.5)';
+      ring.style.borderColor = 'rgba(200,240,10,0.8)';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.transform = 'scale(1)';
+      ring.style.transform = 'scale(1)';
+      ring.style.borderColor = 'rgba(200,240,10,0.5)';
+    });
+  });
+
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 100);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+</script>
+
+</body>
+</html>
